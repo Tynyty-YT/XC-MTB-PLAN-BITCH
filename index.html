@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="XC plan">
+<title>XC training log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#0f3d2a">
+<style>
+:root{color-scheme:dark;--bg:#0d1411;--card:#17211c;--fg:#e9f0ea;--mute:#9db0a3;--line:#27352d;--accent:#5fd39b;--on:#08150e;--ok:#1fa463;--part:#e3a008;--miss:#d9483b;--hard:#f0642f;--easy:#2f8fd1;--team:#8a5cd1;--race:#ffc928;--disp:'Barlow Condensed','Arial Narrow',sans-serif;--shadow:none}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+.hero{background:linear-gradient(135deg,#0b2e20,#14774c);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 54px;position:relative;overflow:hidden}
+.hero svg{position:absolute;bottom:0;left:0;width:100%;height:46px}
+.wrap{max-width:1180px;margin:0 auto;position:relative}
+h1{font:italic 700 44px/1 var(--disp);margin:0;text-transform:uppercase}
+#next-race{display:inline-block;margin-top:12px;background:var(--race);color:#231b00;border-radius:99px;padding:5px 14px;font-weight:600}
+#races{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+#races span{flex:none;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:4px 12px;font:600 17px var(--disp)}
+main{max-width:1212px;margin:0 auto;padding:16px}
+h2{font:700 27px/1.1 var(--disp);margin:0 0 6px}
+#wt{margin-top:18px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{cursor:pointer;font-weight:600}
+.go,button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border-radius:14px;padding:4px;box-shadow:var(--shadow);margin-top:-44px;position:relative}
+.tabs button{border:0}
+.nav button{flex:1}
+.mute{color:var(--mute);font-size:13.5px}
+.panel,#totals>div{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.panel{margin-top:18px}
+#totals>div{margin:10px 0;font:700 22px var(--disp)}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--ok))}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 12px;font-size:12.5px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:5px}
+#cal{display:grid;gap:12px;grid-template-columns:1fr}
+@media (min-width:640px){#cal{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1050px){#cal{grid-template-columns:repeat(7,1fr);gap:8px}}
+#cal>p{grid-column:1/-1}
+.day{--type:var(--easy);background:var(--card);border-radius:16px;padding:14px;min-width:0;overflow-wrap:anywhere;box-shadow:var(--shadow);border-left:6px solid var(--type)}
+@media (min-width:1050px){.day{padding:10px;border-left:0;border-top:6px solid var(--type)}}
+.day.t-rest{--type:#9aa79e}.day.t-hard{--type:var(--hard)}.day.t-team{--type:var(--team)}.day.t-race{--type:var(--race)}
+.day.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}.day.part{background:color-mix(in srgb,var(--part) 16%,var(--card))}.day.miss{background:color-mix(in srgb,var(--miss) 12%,var(--card))}
+.day.today{outline:3px solid var(--accent)}
+.day b{display:block;font:600 14px var(--disp);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.day b+div{font:700 21px/1.15 var(--disp);margin:4px 0}
+.day summary{display:block;list-style:none;cursor:pointer;position:relative;padding-right:22px;min-height:44px}.day summary::-webkit-details-marker{display:none}
+.day summary::after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);font:600 22px var(--disp);color:var(--mute)}.day[open] summary::after{content:"−"}
+.day summary .done{font-size:13px;color:var(--accent);font-weight:600}
+.day input{width:100%;margin:4px 0;padding:8px}#cal{align-items:start}
+textarea{width:100%}a{color:var(--accent);font-weight:600}ul{padding-left:20px}
+.hero a{color:#fff}
+input[type=number]{max-width:100%}
+html{-webkit-text-size-adjust:100%}
+.tabs{background:none;border:0;padding:0;gap:6px;box-shadow:none}
+.tabs button{background:#163827;border:0;border-top:5px solid #4f9a75;border-radius:4px 4px 10px 10px}
+.tabs button[aria-pressed="true"]{background:#1f5b40;color:#fff;border-top-color:var(--race)}
+.nav button{background:none;border:0;color:var(--mute)}
+button,summary,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,textarea,select{font-size:16px}
+button{min-height:48px}
+main{padding:16px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(12px,env(safe-area-inset-left,0px))}
+.hero{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fields label{font-size:12.5px;color:var(--mute);min-width:0}.fields .wide{grid-column:1/-1}
+.day .fields input{min-height:46px;margin:2px 0 0;color:var(--fg)}
+.day a{display:inline-block;padding:10px 0}
+@media (max-width:639px){
+ #wt{font-size:23px}
+ #share,#nick,#load,#code{width:100%}
+ #cal{gap:8px}
+}
+.day.miss{background:color-mix(in srgb,var(--miss) 38%,var(--card));border-color:var(--miss)}
+.day.miss b{color:#ffd9d5}.day.miss b::after{content:" \00b7  Missed"}
+</style></head><body>
+<header class="hero"><div class="wrap"><h1>XC training log</h1><div id="next-race"></div><div id="races"></div></div>
+<svg viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V34L60 14L105 30L170 6L235 32L290 18L340 34L400 10V46Z" fill="var(--bg)"/></svg></header>
+<main>
+<div class="tabs"><button id="tab-me">My week</button><button id="tab-fr">Friend's week</button><button id="tab-co">Coach</button></div>
+<div class="row nav"><button id="prev">&larr; Previous</button><button id="now">This week</button><button id="next">Next &rarr;</button></div>
+<h2 id="wt"></h2><div id="totals"></div>
+<div class="row"><input id="nick" maxlength="20" placeholder="Your nickname" aria-label="Your nickname"><button class="go" id="share">Copy my week code</button><span id="share-msg" role="status"></span></div>
+
+<div id="cal"></div>
+<section class="panel" id="check" hidden><h2>Paste your friend's code</h2>
+<textarea id="code" rows="3" aria-label="Week code" placeholder="Paste your friend's week code here"></textarea>
+<div class="row"><button id="load">Show friend's week</button><span id="msg" role="status"></span></div>
+</section>
+<section class="panel"><details><summary><h2 style="display:inline">Heart rate zones</h2></summary>
+<p class="mute">Test in week 2, retest in week 13: 20 minutes as hard as you can hold evenly. Enter 95% of average heart rate and, with a power meter, 95% of average power. Stop and tell an adult if you get chest pain or feel faint.</p>
+<div class="row"><label>Threshold heart rate <input id="hr" type="number" inputmode="numeric"></label><label>Threshold watts <input id="ftp" type="number" inputmode="numeric"></label></div>
+<ul id="zones"></ul></details>
+</section>
+<section class="panel" id="coach" hidden><h2>Coach check-in</h2>
+<p class="mute">Automatic tips from your log for the week shown. These are simple rules, not AI.</p>
+<ul id="tips"></ul>
+<h2>Ask an AI</h2>
+<p class="mute">Submit sends your question and week to ChatGPT, which needs a parent's OK if you're under 18. Check advice with your team coach.</p>
+<textarea id="ask" rows="3" placeholder="I'm tired today. Should I still do intervals?"></textarea>
+<div class="row"><button class="go" id="submit-ask">Submit question</button><button id="copy-ask">Copy instead</button><span id="ask-msg" role="status"></span></div>
+<textarea id="ask-out" rows="6" hidden readonly></textarea>
+</section>
+</main>
+<script>
+const RACES={8:["Sat","Feb 27","Fort Ord"],10:["Sun","Mar 14","Laguna Seca"],14:["Sat","Apr 10","Exchequer"],17:["Sat","May 1","Stafford Lake"],19:["Sun","May 16","State Champs"]};
+const HOURS=[9,10,11,8,11,12,12,10,7,11,7,9,12,10,7,9,10,7,10,6.5];
+const KIND=["base","base","base","rest","base","build","build","build","race","build","race","rest","build","build","race","rest","sharp","race","sharp","race"];
+const INFO={base:["Base","Build endurance and clean technique."],build:["Build","Longer hard efforts at race pace and above."],sharp:["Sharpen","Shorter, faster efforts with plenty of recovery."],rest:["Recovery","Easier week so the training sinks in."],race:["Race week","Stay fresh. No new gear or big features."]};
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const start=new Date(2026,11,28);
+const date=(w,d)=>new Date(2026,11,28+w*7+d).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+let wk=Math.min(19,Math.max(0,Math.floor((Date.now()-start)/6048e5))),rider="A";
+const dur=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":"");
+function sessions(w){
+ const k=KIND[w],h=HOURS[w]*60,m=f=>Math.round(h*f/5)*5,r=RACES[w];
+ if(k==="race"){
+  const sun=r[0]==="Sun",out=[["Rest","Full day off."],["Openers, 1 h 15 min","Zone 2 riding with 4 x 2 min in zone 4."],["Zone 1 spin, 1 h","Zone 2. Check bike, tires and brakes."],["Zone 2 ride, 1 h","A few corners and starts. Stop while you feel fresh."]];
+  if(sun)out.push(["Rest","Pack and sleep early."],["Pre-ride, 1 h 15 min","Learn the lines. A few short zone 4 bursts only."],["Race: "+r[2],"Warm up 20 to 30 min. Start controlled, then build."]);
+  else out.push(["Pre-ride, 1 h 15 min","Learn the lines. A few short zone 4 bursts only."],["Race: "+r[2],"Warm up 20 to 30 min. Start controlled, then build."],["Rest or zone 1 spin, 45 min","Recover. Write down one thing to work on."]);
+  return out;
+ }
+ const hard={base:["3 x 10 min zone 3 climbs, 5 min zone 1 between.","4 x 4 min zone 4 seated climbs, 4 min zone 1 between."],build:["5 x 4 min zone 4, 3 min zone 1 between.","2 sets of 8 x 30 s zone 5, 30 s zone 1; 6 min between sets."],sharp:["6 x 2 min zone 5, 3 min zone 1 between.","5 race starts, then 2 x 8 min in zone 4."],rest:["Zone 2 ride with no intervals.","Zone 2 ride with no intervals."]}[k];
+ const t=(n,f,x)=>[n+", "+dur(m(f)),x];
+ return [["Rest","Full day off."],
+  t(k==="rest"?"Zone 2 ride":"Intervals",.16,"Warm up 15 min. "+hard[0]),
+  t("Zone 2 ride",.13,"Stay in zone 2 the whole way."),
+  t(k==="rest"?"Zone 2 ride":"Intervals",.16,"Warm up 15 min. "+hard[1]),
+  t("Zone 1 spin",.09,"Zone 1. Keep your legs fresh for the weekend."),
+  t("Endurance ride",.20,k==="rest"?"Zone 2 trail ride, just for fun.":k==="base"?"Zone 2 on trails, with smooth lines and steady climbs.":"Mostly zone 2, with 2 x 15 min in zone 3. Save something for Sunday."),
+  t("Long ride",.26,"Zone 2, together. Eat and drink as you go.")];
+}
+
+function zones(){
+ const h=+get("hr-"+rider),p=+get("ftp-"+rider);
+ const rg=(v,a,b,u)=>Math.round(v*a)+" to "+Math.round(v*b)+" "+u;
+ return [["Easy",h?"under "+Math.round(h*.89)+" bpm":"",p?rg(p,.55,.75,"W"):""],["Tempo",h?rg(h,.90,.93,"bpm"):"",p?rg(p,.76,.90,"W"):""],["Hard",h?rg(h,.95,1.02,"bpm"):"",p?rg(p,1,1.15,"W"):""]].map(z=>z[0]+": "+([z[1],z[2]].filter(Boolean).join(", ")||"go by feel until you've tested"));
+}
+function team(w,p){
+ const k=KIND[w],r=RACES[w];
+ if(w>=7){p[1]=["Team practice","Ride it as your coach sets it. Don't add extra intervals."];p[3]=["Team practice",k==="race"?"Tell your coach it's race week and keep it light.":"Ride it as your coach sets it. Don't add extra intervals."]}
+ if(!r)p[6]=["Team ride",p[6][0].replace("Long ride, ","Aim for about ")+" in total. Eat and drink as you go."];
+ else if(r[0]==="Sat")p[6]=["Rest or zone 1 spin","Stay out of zones 4 and 5, even if you join the team ride."];
+ if(w===1)p[1]=["20 minute test","Open Heart rate zones below for the steps."];
+ if(w===12)p[2]=["20 minute retest","Open Heart rate zones below for the steps."];
+ return p;
+}
+
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const kind=s=>s[0].startsWith("Rest")?"t-rest":s[0].startsWith("Race")?"t-race":s[0].startsWith("Team")?"t-team":/Intervals|test/.test(s[0])?"t-hard":"t-easy";
+const isToday=(w,d)=>new Date(2026,11,28+w*7+d).toDateString()===new Date().toDateString();
+const cls=(w,d,s,done)=>["day",kind(s),state(w,d,planned(w,s),done),isToday(w,d)?"today":""].join(" ");
+const box=(w,d,title,name)=>{const c=el("details"),h=el("summary");h.append(el("b",DAYS[d]+" "+date(w,d)),el("div",title));c.append(h);c.open=isToday(w,d);return [c,h]};
+const okOrder=o=>Array.isArray(o)&&o.length===7&&[0,1,2,3,4,5,6].every(i=>o.includes(i));
+const order=w=>{try{const o=JSON.parse(get("swap-"+w));if(okOrder(o))return o}catch(e){}return [0,1,2,3,4,5,6]};
+const arrange=(w,o)=>{const base=team(w,sessions(w));return (okOrder(o)?o:[0,1,2,3,4,5,6]).map(i=>base[i])};
+function swapUI(w,d,plan){
+ const wrap=el("div"),btn=el("button","Swap day"),pick=el("div","","row");btn.type="button";pick.hidden=true;
+ btn.onclick=()=>{pick.hidden=!pick.hidden};
+ plan.forEach((s,i)=>{if(i===d||s[0].startsWith("Race"))return;const b=el("button",DAYS[i]+": "+s[0].split(",")[0]);b.type="button";
+  b.onclick=()=>{const o=order(w);[o[d],o[i]]=[o[i],o[d]];set("swap-"+w,JSON.stringify(o));render();const c=$("cal").children[i];if(c){c.open=true;c.scrollIntoView({block:"nearest"})}};pick.append(b)});
+ wrap.append(btn,pick);return wrap;
+}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+function planned(w,s){
+ if(s[0]==="Rest"||s[0].startsWith("Rest or"))return 0;
+ if(s[0].startsWith("Race"))return 90;
+ if(s[0]==="Team practice")return Math.round(HOURS[w]*60*.16/5)*5;
+ const t=s[0]+" "+s[1],m=t.match(/(\d+) h(?: (\d+) min)?/);
+ if(m)return +m[1]*60+ +(m[2]||0);
+ const n=s[0].match(/(\d+) min/);return n?+n[1]:60;
+}
+const log=(w,d)=>{try{return JSON.parse(get("log-"+w+"-"+d))||{}}catch(e){return {}}};
+const friend=w=>{try{return JSON.parse(get("friend-"+w))}catch(e){return null}};
+const hrs=m=>(m/60).toFixed(1)+" h";
+const strava=u=>/^https:\/\/(www\.)?strava(\.com|\.app\.link)\//.test(u||"");
+function state(w,d,plan,done){
+ if(!plan)return "";
+ if(done>=plan*.8)return "ok";
+ if(done>0)return "part";
+ return new Date(2026,11,28+w*7+d+1)<=new Date()?"miss":"";
+}
+function totals(){
+ const p=sessions(wk);const plan=team(wk,p).reduce((a,s)=>a+planned(wk,s),0),f=friend(wk);
+ const rows=[["You",DAYS.reduce((a,_,d)=>a+(+log(wk,d).min||0),0)]];
+ if(view==="fr"){rows.length=0;if(f)rows.push([f.n,f.days.reduce((a,x)=>a+x.min,0)])}
+ $("totals").replaceChildren(...rows.map(([n,m])=>{const box=el("div"),bar=el("div","","bar"),i=el("i");i.style.width=Math.min(100,m/plan*100)+"%";bar.append(i);box.append(el("div",n+": "+hrs(m)+" of "+hrs(plan)+" planned"),bar);return box}));
+}
+let view="me";
+function tips(){
+ const plan=arrange(wk,order(wk)),out=[],h=+get("hr-A"),top=h?Math.round(h*.90)-1:154;
+ let done=0,due=0,missed=0,high=0,tired=0;
+ plan.forEach((s,d)=>{const l=log(wk,d),m=+l.min||0,p=planned(wk,s),past=new Date(2026,11,28+wk*7+d+1)<=new Date();
+  done+=m;if(past){due+=p;if(p&&!m)missed++}
+  if(/^Zone [12]/.test(s[0])&&+l.hr>top)high++;
+  if(+l.rpe>=8)tired++});
+ const total=plan.reduce((a,s)=>a+planned(wk,s),0);
+ if(!done)out.push("Log a ride and tips will show up here.");
+ else out.push("You've logged "+hrs(done)+" of "+hrs(total)+" planned.");
+ if(missed)out.push("Don't cram missed rides into other days. Carry on with the plan.");
+ if(high)out.push(high+" easy ride(s) averaged above zone 2. Slow down on those so you're fresh for intervals.");
+ if(tired>=3)out.push("Three or more rides felt 8 out of 10 or harder. Take the next ride easy and tell your team coach.");
+ if(done>total*1.15)out.push("You're well over plan. Rest up before adding more.");
+ out.push("Pain that lasts, or a hit to the head: stop and tell an adult.");
+ $("tips").replaceChildren(...out.map(t=>el("li",t)));
+}
+function render(){
+ $("coach").hidden=view!=="co";$("cal").hidden=$("totals").hidden=view==="co";$("tab-co").setAttribute("aria-pressed",view==="co");$("ask-out").hidden=true;$("ask-msg").textContent="";
+ if(view==="co")tips();
+ $("check").hidden=view!=="fr";$("share").parentNode.hidden=view!=="me";$("share-msg").textContent="";
+ $("tab-me").setAttribute("aria-pressed",view==="me");$("tab-fr").setAttribute("aria-pressed",view==="fr");
+ $("wt").textContent="Week "+(wk+1)+": "+INFO[KIND[wk]][0]+", "+date(wk,0)+" to "+date(wk,6);
+ const f=friend(wk);
+ if(view==="fr"){
+  $("cal").replaceChildren(...(f?arrange(wk,f.sw).map((s,d)=>{
+   const x=f.days[d],[card,head]=box(wk,d,s[0]);card.className=cls(wk,d,s,x.min);
+   if(x.min)head.append(el("span","Done: "+x.min+" min","done"));
+   if(okOrder(f.sw)&&f.sw[d]!==d)head.append(el("span"," Swapped","done"));
+   card.append(el("div",s[0]==="Rest"&&!x.min?"":x.min?"Done: "+x.min+" min"+(x.mi?", "+x.mi+" mi":"")+(x.rpe?", felt "+x.rpe+"/10":"")+(x.hr?", avg HR "+x.hr:""):"Nothing logged","mute"));
+   if(strava(x.url)){const v=el("a","View ride");v.href=x.url;v.target="_blank";v.rel="noopener";card.append(v)}
+   return card}):[el("p","No code from your friend for this week yet. Paste it in the box below.")]));
+  totals();return;
+ }
+ $("cal").replaceChildren(...arrange(wk,order(wk)).map((s,d)=>{
+  const l=log(wk,d),plan=planned(wk,s),[card,head]=box(wk,d,s[0]);
+  const paint=()=>card.className=cls(wk,d,s,+log(wk,d).min||0);paint();
+  card.append(el("div",s[1],"mute"));
+  const det=el("div","","fields"),sum=el("span",l.min?"Done: "+l.min+" min":"","done");head.append(sum);
+  const field=(label,key,type)=>{const i=el("input");i.type=type;i.placeholder=label;i.setAttribute("aria-label",label);i.value=l[key]||"";if(type==="number")i.inputMode=key==="mi"?"decimal":"numeric";const wrap=el("label",label,key==="url"?"wide":"");wrap.append(i);i.placeholder="";i.oninput=()=>{l[key]=i.value;set("log-"+wk+"-"+d,JSON.stringify(l));sum.textContent=l.min?"Done: "+l.min+" min":"";paint();totals();link()};return wrap};
+  const a=el("a","Open in Strava");a.target="_blank";a.rel="noopener";
+  const link=()=>{a.hidden=!strava(l.url);if(!a.hidden)a.href=l.url};
+  det.append(field("Minutes","min","number"),field("Miles","mi","number"),field("Effort 1 to 10","rpe","number"),field("Avg heart rate","hr","number"),field("Strava ride link","url","url"));link();
+  if(order(wk)[d]!==d)head.append(el("span"," Swapped","done"));
+  if(s[0]!=="Rest")card.append(det,a);
+  if(!s[0].startsWith("Race"))card.append(swapUI(wk,d,arrange(wk,order(wk))));
+  return card}));
+ totals();
+}
+function zoneList(){
+ const h=+get("hr-A"),p=+get("ftp-A"),n=Math.round;
+ const hr=h?["under "+n(h*.81),n(h*.81)+" to "+(n(h*.90)-1),n(h*.90)+" to "+(n(h*.94)-1),n(h*.94)+" to "+(n(h)-1),n(h)+" and up"]:["under 125","125 to 154","155 to 169","170 to 184","185 and up"];
+ const w=p?["under "+n(p*.56),n(p*.56)+" to "+(n(p*.76)-1),n(p*.76)+" to "+(n(p*.91)-1),n(p*.91)+" to "+(n(p*1.06)-1),n(p*1.06)+" to "+n(p*1.2)]:null;
+ const feel=["very light","full sentences","short sentences","a few words","can\'t talk"];
+ const rows=hr.map((t,i)=>el("li","Zone "+(i+1)+": "+t+" bpm"+(w?", "+w[i]+" W":"")+" ("+feel[i]+")"));
+ if(!h)rows.push(el("li","Heart rate is estimated from a max of 205 until you enter your test result."));
+ $("zones").replaceChildren(...rows)}
+Object.values(RACES).forEach(r=>$("races").append(el("span",r[1]+" · "+r[2])));
+const t0=new Date();t0.setHours(0,0,0,0);
+const up=Object.values(RACES).map(r=>[Math.round((new Date(r[1]+", 2027")-t0)/864e5),r[2]]).find(x=>x[0]>=0);
+$("next-race").textContent=up?(up[0]?up[0]+" days to "+up[1]:"Race day: "+up[1]):"Season done";
+["hr","ftp"].forEach(id=>{$(id).value=get(id+"-A")||"";$(id).oninput=e=>{set(id+"-A",e.target.value);zoneList()}});
+const thisWeek=wk;
+$("prev").onclick=()=>{wk=Math.max(0,wk-1);render()};$("next").onclick=()=>{wk=Math.min(19,wk+1);render()};$("now").onclick=()=>{wk=thisWeek;render()};
+$("nick").value=get("nick")||"";$("nick").oninput=e=>set("nick",e.target.value);
+const weekCode=()=>JSON.stringify({w:wk,n:$("nick").value||"Friend",sw:order(wk),days:DAYS.map((_,d)=>{const l=log(wk,d);return {min:+l.min||0,mi:+l.mi||0,rpe:+l.rpe||0,hr:+l.hr||0,url:strava(l.url)?l.url:""}})});
+$("share").onclick=async()=>{
+ const t=weekCode();
+ try{await navigator.clipboard.writeText(t);$("share-msg").textContent="Copied week "+(wk+1)+". Paste it into a message to your friend."}
+ catch(e){view="fr";render();$("code").value=t;$("code").select();$("msg").textContent="Select and copy the code above."}
+};
+$("load").onclick=()=>{
+ try{const o=JSON.parse(($("code").value.match(/\{.*\}/s)||[""])[0]);
+  if(!(o.w>=0&&o.w<20&&Array.isArray(o.days)&&o.days.length===7))throw 0;
+  const c={n:String(o.n).slice(0,20),sw:okOrder(o.sw)?o.sw:null,days:o.days.map(x=>({min:+x.min||0,mi:+x.mi||0,rpe:+x.rpe||0,hr:+x.hr||0,url:strava(x.url)?x.url:""}))};
+  set("friend-"+o.w,JSON.stringify(c));wk=Math.floor(o.w);view="fr";$("code").value="";$("msg").textContent="Showing "+c.n+"'s week "+(wk+1)+".";render()
+ }catch(e){$("msg").textContent="That code didn't work. Ask your friend to copy it again."}
+};
+$("tab-co").onclick=()=>{view="co";render()};
+const askText=()=>"I'm 16 and race XC mountain bikes. Give safe, short advice. My question: "+($("ask").value.trim()||"How is my week going?")+"\n\nMy week "+(wk+1)+":\n"+arrange(wk,order(wk)).map((s,d)=>{const l=log(wk,d);return DAYS[d]+": "+s[0]+(l.min?" | did "+l.min+" min"+(l.rpe?", effort "+l.rpe+"/10":"")+(l.hr?", avg HR "+l.hr:""):"")}).join("\n");
+$("submit-ask").onclick=()=>{
+ if(!$("ask").value.trim()){$("ask-msg").textContent="Type a question first.";return}
+ window.open("https://chatgpt.com/?q="+encodeURIComponent(askText()),"_blank","noopener");
+ $("ask-msg").textContent="Opening ChatGPT. If it doesn't send by itself, tap send.";
+};
+$("copy-ask").onclick=async()=>{
+ const t=askText();
+ try{await navigator.clipboard.writeText(t);$("ask-msg").textContent="Copied."}
+ catch(e){$("ask-out").hidden=false;$("ask-out").value=t;$("ask-out").select();$("ask-msg").textContent="Select and copy the text below."}
+};
+$("tab-me").onclick=()=>{view="me";render()};$("tab-fr").onclick=()=>{view="fr";render()};
+zoneList();render();
+</script></body></html>
